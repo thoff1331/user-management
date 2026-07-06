@@ -8,12 +8,19 @@ export function UsersPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [newEmail, setNewEmail] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
+  const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
   const deleteUser = useDeleteUser();
   const updateEmail = useUpdateUserEmail();
 
   function toggleRole(role: string) {
     setSelectedRoles((prev) =>
       prev.includes(role) ? prev.filter((r) => r !== role) : [...prev, role],
+    );
+  }
+
+  function toggleFavorite(id: string) {
+    setFavoriteIds((prev) =>
+      prev.includes(id) ? prev.filter((fid) => fid !== id) : [...prev, id],
     );
   }
 
@@ -154,7 +161,7 @@ export function UsersPage() {
                           updateEmail.mutate({ id: u.id, email: newEmail });
                           setEditingId(null);
                         }}
-                        disabled={updateEmail.isPending}
+                        disabled={updateEmail.isPending || newEmail === u.email}
                         style={{
                           background: "#1f7a5c",
                           border: "none",
@@ -162,6 +169,13 @@ export function UsersPage() {
                           padding: "6px 10px",
                           cursor: "pointer",
                           color: "white",
+                          ...(updateEmail.isPending || newEmail === u.email
+                            ? {
+                                background: "#ccc",
+                                cursor: "not-allowed",
+                                opacity: 0.6,
+                              }
+                            : {}),
                         }}
                       >
                         Save
@@ -210,6 +224,19 @@ export function UsersPage() {
                       >
                         Delete
                       </button>
+                      <button
+                        style={{
+                          background: "none",
+                          border: "1px solid #ddd",
+                          borderRadius: 6,
+                          padding: "6px 10px",
+                          cursor: "pointer",
+                          fontSize: 16,
+                        }}
+                        onClick={() => toggleFavorite(u.id)}
+                      >
+                        {favoriteIds.includes(u.id) ? "★" : "☆"}
+                      </button>
                     </>
                   )}
                 </div>
@@ -221,7 +248,68 @@ export function UsersPage() {
         <section>
           <CreateUserForm />
         </section>
+        <section>
+          <h1 style={{ fontSize: 26 }}>Favorites</h1>
+          <ul
+            style={{ listStyle: "none", padding: 0, display: "grid", gap: 8 }}
+          >
+            {favoriteIds.map((id) => {
+              const user = users && users.find((u) => u.id === id);
+              if (!user) return null;
+              return (
+                <li
+                  key={id}
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    padding: 12,
+                    border: "1px solid #e5e5e5",
+                    borderRadius: 8,
+                  }}
+                >
+                  <div>
+                    <strong>{user.name}</strong>{" "}
+                    <span
+                      style={{
+                        fontSize: 12,
+                        background: "#eef2ee",
+                        color: "#1f7a5c",
+                        padding: "2px 8px",
+                        borderRadius: 999,
+                        fontWeight: 600,
+                      }}
+                    >
+                      {user.role}
+                    </span>
+                    <div style={{ fontSize: 13, color: "#666" }}>
+                      {user.email}
+                    </div>
+                    <div style={{ fontSize: 13, color: "#666" }}>
+                      {user.phone}
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       </div>
     </div>
   );
 }
+const btnDisabled: React.CSSProperties = {
+  background: "#ccc",
+  cursor: "not-allowed",
+  opacity: 0.6,
+};
+
+const btn: React.CSSProperties = {
+  padding: "10px 14px",
+  borderRadius: 6,
+  border: "none",
+  background: "#1f7a5c",
+  color: "white",
+  fontWeight: 600,
+  cursor: "pointer",
+};

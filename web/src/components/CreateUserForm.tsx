@@ -7,7 +7,7 @@ import { useCreateUser } from "../api/users";
 // Zod schema = validation + inferred type.
 const schema = z.object({
   name: z.string().min(1, "Name is required"),
-  email: z.string().email("Must be a valid email"),
+  email: z.string().min(1, "Email is required").email("Must be a valid email"),
   role: z.nativeEnum(UserType),
   phone: z
     .string()
@@ -22,15 +22,18 @@ export function CreateUserForm() {
     register,
     handleSubmit,
     reset,
-    formState: { errors },
+    formState: { errors, isValid },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: { name: "", email: "", phone: "", role: UserType.Patient },
+    mode: "all",
   });
 
   const onSubmit = (values: FormValues) => {
     createUser.mutate(values, { onSuccess: () => reset() });
   };
+
+  console.log("isValid:", isValid, "errors:", errors);
 
   return (
     <form
@@ -71,7 +74,14 @@ export function CreateUserForm() {
           ))}
         </select>
       </label>
-      <button type="submit" disabled={createUser.isPending} style={btn}>
+      <button
+        type="submit"
+        disabled={createUser.isPending || !isValid}
+        style={{
+          ...btn,
+          ...(createUser.isPending || !isValid ? btnDisabled : {}),
+        }}
+      >
         {createUser.isPending ? "Saving…" : "Create user"}
       </button>
     </form>
@@ -98,6 +108,11 @@ const btn: React.CSSProperties = {
   color: "white",
   fontWeight: 600,
   cursor: "pointer",
+};
+const btnDisabled: React.CSSProperties = {
+  background: "#ccc",
+  cursor: "not-allowed",
+  opacity: 0.6,
 };
 const err: React.CSSProperties = {
   color: "#c0392b",

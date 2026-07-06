@@ -73,7 +73,6 @@ export class UsersService {
     role: UserType;
     phone?: string;
   }): User {
-    console.log("Creating user with data:", data);
     const user: User = {
       id: uuid(),
       name: data.name,
