@@ -1,0 +1,52 @@
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { UserType } from '../api/types';
+import { useCreateUser } from '../api/users';
+
+// Zod schema = validation + inferred type.
+const schema = z.object({
+  name: z.string().min(1, 'Name is required'),
+  email: z.string().email('Must be a valid email'),
+  role: z.nativeEnum(UserType),
+});
+type FormValues = z.infer<typeof schema>;
+
+export function CreateUserForm() {
+  const createUser = useCreateUser();
+  const { register, handleSubmit, reset, formState: { errors } } = useForm<FormValues>({
+    resolver: zodResolver(schema),
+    defaultValues: { name: '', email: '', role: UserType.Patient },
+  });
+
+  const onSubmit = (values: FormValues) => {
+    createUser.mutate(values, { onSuccess: () => reset() });
+  };
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'grid', gap: 12, maxWidth: 340 }}>
+      <h2 style={{ margin: 0, fontSize: 18 }}>Add a user</h2>
+      <label style={lbl}>Name
+        <input {...register('name')} style={inp} />
+        {errors.name && <span style={err}>{errors.name.message}</span>}
+      </label>
+      <label style={lbl}>Email
+        <input {...register('email')} style={inp} />
+        {errors.email && <span style={err}>{errors.email.message}</span>}
+      </label>
+      <label style={lbl}>Role
+        <select {...register('role')} style={inp}>
+          {Object.values(UserType).map((t) => <option key={t} value={t}>{t}</option>)}
+        </select>
+      </label>
+      <button type="submit" disabled={createUser.isPending} style={btn}>
+        {createUser.isPending ? 'Saving…' : 'Create user'}
+      </button>
+    </form>
+  );
+}
+
+const lbl: React.CSSProperties = { display: 'grid', gap: 4, fontSize: 14, fontWeight: 600 };
+const inp: React.CSSProperties = { padding: '8px 10px', borderRadius: 6, border: '1px solid #ccc', fontSize: 14 };
+const btn: React.CSSProperties = { padding: '10px 14px', borderRadius: 6, border: 'none', background: '#1f7a5c', color: 'white', fontWeight: 600, cursor: 'pointer' };
+const err: React.CSSProperties = { color: '#c0392b', fontWeight: 400, fontSize: 13 };
