@@ -1,4 +1,3 @@
-# Solace Sandbox — no database, spin up in 2 minutes
 
 A tiny NestJS API (in-memory mock data, **no Postgres/TypeORM setup**) + a React
 app using React Query, React Hook Form, and Zod. Made for *playing* — spin it up
