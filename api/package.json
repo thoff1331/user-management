@@ -1,5 +1,5 @@
 {
-  "name": "solace-sandbox-api",
+  "name": "healthcare-user-management-api",
   "version": "1.0.0",
   "scripts": {
     "start:dev": "nest start --watch"

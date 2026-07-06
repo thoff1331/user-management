@@ -1,20 +1,30 @@
-import { Body, Controller, Delete, Get, Param, Post, Patch, HttpCode } from '@nestjs/common';
-import { UsersService, User } from './users.service';
-import { CreateUserDto } from './create-user.dto';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Post,
+  Patch,
+  HttpCode,
+} from "@nestjs/common";
+import { UsersService, User } from "./users.service";
+import { CreateUserDto } from "./create-user.dto";
+import { EditEmailDto } from "./edit-email.dto";
 
 // Controller = HTTP layer. Thin: maps routes, pulls request data, delegates
 // to the service. Base 'users' + global '/api' prefix -> /api/users.
-@Controller('users')
+@Controller("users")
 export class UsersController {
-  constructor(private readonly usersService: UsersService) { }
+  constructor(private readonly usersService: UsersService) {}
 
   @Get()
   findAll(): User[] {
     return this.usersService.findAll();
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string): User {
+  @Get(":id")
+  findOne(@Param("id") id: string): User {
     return this.usersService.findOne(id);
   }
 
@@ -23,14 +33,13 @@ export class UsersController {
     return this.usersService.create(dto);
   }
 
-  @Delete(':id')
+  @Delete(":id")
   @HttpCode(204)
-  remove(@Param('id') id: string): void {
+  remove(@Param("id") id: string): void {
     return this.usersService.remove(id);
   }
-  // ...inside the class:
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() body: { email: string }) {
-    return this.usersService.update(id, body);
+  @Patch(":id")
+  update(@Param("id") id: string, @Body() dto: EditEmailDto): User {
+    return this.usersService.update(id, { email: dto.email! });
   }
 }

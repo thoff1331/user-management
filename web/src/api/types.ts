@@ -1,8 +1,8 @@
 export enum UserType {
-  Patient = 'patient',
-  Physician = 'physician',
-  Advocate = 'advocate',
-  Internal = 'internal',
+  Patient = "patient",
+  Physician = "physician",
+  Advocate = "advocate",
+  Internal = "internal",
 }
 
 export interface User {
@@ -11,10 +11,12 @@ export interface User {
   email: string;
   role: UserType;
   createdAt: string;
+  phone: string;
 }
 
 export interface CreateUserInput {
   name: string;
   email: string;
   role: UserType;
+  phone: string;
 }
